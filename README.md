@@ -32,7 +32,7 @@ On a line of your file write a comment, then run **NNP Codegen** from the Comman
 | --- | --- |
 | `NNP_CODEGEN_API_KEY` | API key when none is stored |
 | `NNP_MCP_BASE_URL` | MCP endpoint (default `http://localhost:8000/comp/mcp`) |
-| `NNP_RAG_URL` | RAG endpoint (default `http://localhost:8001/ask`) |
+| `NNP_RAG_URL` | Optional RAG endpoint; RAG is skipped when unset |
 
 ## Install
 
