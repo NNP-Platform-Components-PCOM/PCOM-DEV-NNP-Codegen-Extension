@@ -1,0 +1,71 @@
+{
+  "name": "nnp-codegen-extn",
+  "displayName": "nnp-codegen-extn",
+  "publisher": "nubons",
+  "description": "Generate code from //@nnp comments with a configurable LLM (Anthropic or OpenAI-compatible)",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.108.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "*"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "NNP Codegen",
+      "properties": {
+        "nnp-codegen-extn.llmcodegen.llmUrl": {
+          "type": "string",
+          "default": "https://api.anthropic.com/v1/messages",
+          "description": "Full endpoint URL of the LLM service (Anthropic /v1/messages, or an OpenAI-compatible /v1/chat/completions, e.g. OpenAI or Open WebUI)",
+          "scope": "machine"
+        },
+        "nnp-codegen-extn.llmcodegen.modelName": {
+          "type": "string",
+          "default": "claude-haiku-4-5-20251001",
+          "description": "LLM model name to use for code generation",
+          "scope": "machine"
+        },
+        "nnp-codegen-extn.llmcodegen.provider": {
+          "type": "string",
+          "enum": [
+            "anthropic",
+            "openai"
+          ],
+          "default": "anthropic",
+          "scope": "machine",
+          "description": "API style: \"anthropic\" (Messages API) or \"openai\" (OpenAI-compatible chat completions, e.g. OpenAI, Open WebUI)"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "nnp-codegen-extn.llmcodegen",
+        "title": "NNP Codegen"
+      },
+      {
+        "command": "nnp-codegen-extn.setApiKey",
+        "title": "NNP Codegen: Set API Key"
+      },
+      {
+        "command": "nnp-codegen-extn.clearApiKey",
+        "title": "NNP Codegen: Clear API Key"
+      }
+    ]
+  },
+  "scripts": {
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.71.2"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NNP-Platform-Components-PCOM/PCOM-DEV-NNP-Codegen-Extension.git"
+  }
+}
