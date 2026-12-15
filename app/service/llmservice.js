@@ -3,50 +3,72 @@ const { stripMarkdownCodeFences } = require("../util/nnptagservice")
 const vscode = require("vscode");
 const controller = new AbortController();
 
-async function callClaude(prompt, url, modelName, apiKey) {
-  //"https://api.anthropic.com/v1/messages"
+const REQUEST_TIMEOUT_MS = 180000; // local models can be slow
+
+// Read the body as text first so an empty or non-JSON reply gives a useful error.
+async function readJson(response) {
+  const text = await response.text();
+  if (!text) {
+    throw new Error("LLM server returned an empty response (HTTP " + response.status + "). Check the URL, provider and model.");
+  }
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    throw new Error("LLM server returned a non-JSON response (HTTP " + response.status + "): " + text.slice(0, 200));
+  }
+  if (!response.ok) {
+    const detail = (data.error && (data.error.message || data.error)) || data.detail || data.message || "unknown error";
+    throw new Error("LLM request failed (HTTP " + response.status + "): " + (typeof detail === "string" ? detail : JSON.stringify(detail)));
+  }
+  return data;
+}
+
+// Reasoning models (e.g. Qwen) put their thoughts in <think>...</think>; keep only the answer.
+const stripThinking = (text) => (text || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+
+async function post(url, headers, body) {
   const response = await fetch(url, {
     method: "POST",
-    headers: {
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json"
-    },
-    body: JSON.stringify({
-      model: modelName,//"claude-haiku-4-5-20251001",
-      max_tokens: 2048,
-      messages: [{ role: "user", content: prompt }]
-    })
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
   });
+  return readJson(response);
+}
 
-  const data = await response.json();
-  return data.content[0].text;
+async function callClaude(prompt, url, modelName, apiKey) {
+  const data = await post(url, { "x-api-key": apiKey, "anthropic-version": "2023-06-01" }, {
+    model: modelName,
+    max_tokens: 2048,
+    messages: [{ role: "user", content: prompt }]
+  });
+  return stripThinking(data.content[0].text);
 }
 
 async function callOpenAI(prompt, url, modelName, apiKey) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Authorization": "Bearer " + apiKey,
-      "content-type": "application/json"
-    },
-    body: JSON.stringify({
-      model: modelName,
-      max_tokens: 2048,
-      messages: [{ role: "user", content: prompt }]
-    })
+  const data = await post(url, { "Authorization": "Bearer " + apiKey }, {
+    model: modelName,
+    max_tokens: 2048,
+    messages: [{ role: "user", content: prompt }]
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error("LLM request failed (" + response.status + "): " + ((data.error && (data.error.message || data.error)) || data.detail || "unknown error"));
-  }
-  return data.choices[0].message.content;
+  return stripThinking(data.choices[0].message.content);
+}
+
+// Ollama native chat API, e.g. http://host/ollama/api/chat on Open WebUI.
+async function callOllama(prompt, url, modelName, apiKey) {
+  const data = await post(url, { "Authorization": "Bearer " + apiKey }, {
+    model: modelName,
+    messages: [{ role: "user", content: prompt }],
+    stream: false
+  });
+  return stripThinking(data.message.content);
 }
 
 function callLLM(provider, prompt, url, modelName, apiKey) {
-  return provider === "openai"
-    ? callOpenAI(prompt, url, modelName, apiKey)
-    : callClaude(prompt, url, modelName, apiKey);
+  if (provider === "openai") return callOpenAI(prompt, url, modelName, apiKey);
+  if (provider === "ollama") return callOllama(prompt, url, modelName, apiKey);
+  return callClaude(prompt, url, modelName, apiKey);
 }
 
 async function streamClaude(prompt, url, modelName, apiKey) {
@@ -102,6 +124,7 @@ async function streamClaude(prompt, url, modelName, apiKey) {
 module.exports = {
   callClaude,
   callOpenAI,
+  callOllama,
   callLLM,
   streamClaude
 };

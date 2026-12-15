@@ -3,7 +3,7 @@
   "displayName": "nnp-codegen-extn",
   "publisher": "nubons",
   "description": "Generate code from //@nnp comments with a configurable LLM (Anthropic or OpenAI-compatible)",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "engines": {
     "vscode": "^1.108.0"
   },
@@ -34,11 +34,12 @@
           "type": "string",
           "enum": [
             "anthropic",
-            "openai"
+            "openai",
+            "ollama"
           ],
           "default": "anthropic",
           "scope": "machine",
-          "description": "API style: \"anthropic\" (Messages API) or \"openai\" (OpenAI-compatible chat completions, e.g. OpenAI, Open WebUI)"
+          "description": "API style: \"anthropic\" (Messages API), \"openai\" (OpenAI-compatible chat completions) or \"ollama\" (Ollama native chat API, e.g. Open WebUI http://host/ollama/api/chat)"
         }
       }
     },
