@@ -1,0 +1,4 @@
+node_modules/
+*.vsix
+*.vsix.sha256
+.vscode-test/
