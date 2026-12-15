@@ -1,8 +1,13 @@
+const vscode = require("vscode");
+
 async function callRAG(query) {
+  const ragUrl = process.env.NNP_RAG_URL;
+  // RAG is optional: without an endpoint, generate from the prompt alone.
+  if (!ragUrl) return "";
   let response;
 
   try {
-    response = await fetch(process.env.NNP_RAG_URL || "http://localhost:8001/ask", {
+    response = await fetch(ragUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

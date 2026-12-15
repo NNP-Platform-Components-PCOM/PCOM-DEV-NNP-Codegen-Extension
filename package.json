@@ -3,7 +3,7 @@
   "displayName": "nnp-codegen-extn",
   "publisher": "nubons",
   "description": "Generate code from //@nnp comments with a configurable LLM (Anthropic or OpenAI-compatible)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "engines": {
     "vscode": "^1.108.0"
   },
