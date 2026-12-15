@@ -24,7 +24,7 @@ On a line of your file write a comment, then run **NNP Codegen** from the Comman
 
 | Setting | Description |
 | --- | --- |
-| `nnp-codegen-extn.llmcodegen.provider` | `anthropic` (Messages API) or `openai` (OpenAI-compatible chat completions, e.g. OpenAI, Open WebUI) |
+| `nnp-codegen-extn.llmcodegen.provider` | `anthropic` (Messages API), `openai` (OpenAI-compatible chat completions) or `ollama` (Ollama native chat API; Open WebUI: `http://<host>/ollama/api/chat`) |
 | `nnp-codegen-extn.llmcodegen.llmUrl` | Full endpoint URL |
 | `nnp-codegen-extn.llmcodegen.modelName` | Model name |
 

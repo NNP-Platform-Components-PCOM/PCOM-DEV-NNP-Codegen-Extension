@@ -1,5 +1,10 @@
 # Change Log
 
+## 0.2.0
+
+- New `ollama` provider (Ollama native chat API, e.g. Open WebUI `/ollama/api/chat`).
+- Clear errors for empty or non-JSON replies and HTTP errors; `<think>` text from reasoning models is removed; 3 minute request timeout.
+
 ## 0.1.1
 
 - Fix "vscode is not defined" when the RAG request failed; RAG is now skipped unless `NNP_RAG_URL` is set.
